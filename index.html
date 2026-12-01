@@ -64,7 +64,8 @@
     border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--panel2);
     font-family:inherit;pointer-events:none;
   }
-  .tabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:11px}
+  .tabs{display:inline-flex;max-width:100%;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:11px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
   .tabs button{
     border:0;background:transparent;color:var(--dim);font-family:inherit;
     font-size:14px;padding:7px 16px;border-radius:9px;cursor:pointer;transition:.15s;
@@ -200,6 +201,27 @@
   .n3-line{font-size:12.5px;color:var(--dim);line-height:1.9}
   .n3-tip{margin-top:8px;font-size:11.5px;color:var(--dim2)}
   @media (max-width:820px){ .n3-grid{grid-template-columns:1fr} }
+
+  /* ---------- 等级地图页 ---------- */
+  .levelpage{margin-bottom:18px}
+  .lv-card{
+    background:linear-gradient(120deg, rgba(232,131,58,.12), rgba(74,168,201,.10) 60%, rgba(24,28,34,.95));
+    border:1px solid rgba(232,131,58,.3);border-radius:18px;padding:16px 20px;
+  }
+  .lv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .lv-head b{font-size:14px;letter-spacing:.8px;color:#ffc07a}
+  .lv-head span{font-size:11.5px;color:var(--dim2)}
+  .lv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+  .lv-item{
+    display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:12px;padding:10px 13px;
+  }
+  .lv-badge{
+    flex:0 0 auto;min-width:44px;text-align:center;font-size:12.5px;font-weight:800;color:#0f1115;
+    background:#ffc07a;border-radius:7px;padding:3px 6px;
+  }
+  .lv-map{font-size:14px;font-weight:700}
+  @media (max-width:800px){ .lv-card{padding:13px 14px} }
 
   /* ---------- 二级切换 ---------- */
   .subtabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
@@ -338,6 +360,7 @@
     <div class="tabs" id="tabs">
       <button data-view="dungeon" class="on">副本</button>
       <button data-view="nano">纳米</button>
+      <button data-view="level">等级地图</button>
       <button data-view="farm">养殖</button>
       <button data-view="food">食物图鉴</button>
     </div>
@@ -356,6 +379,7 @@
   </section>
   <section class="alliance" id="allianceBand"></section>
   <section class="nano" id="nanoBand"></section>
+  <section class="levelpage" id="levelBand" style="display:none"></section>
   <div class="subtabs" id="farmTabs" style="display:none">
     <button data-fv="animal" class="on">按品种</button>
     <button data-fv="map">按地图</button>
@@ -522,11 +546,39 @@ const NANO2 = [
   { r: 15, n: "菱镁矿", lv: 14 },
   { r: 16, n: "热液矿", lv: 13 }
 ];
-const LV_MAP = {
-  1: "夏雨公路", 2: "银翼基地", 3: "多贝雪山", 4: "黑珍珠区", 5: "莱辛港",
-  6: "沼泽边境", 7: "鬼影山", 8: "圣罗纳市", 9: "加泰林地", 10: "莱文市郊",
-  11: "莱文市", 12: "宝石山湾", 13: "鸣欧港", 14: "圣诞村"
-};
+const LV_LIST = [
+  { lv: 1,  map: "夏雨公路" },
+  { lv: 2,  map: "银翼基地" },
+  { lv: 3,  map: "白树高地 / 多贝雪山" },
+  { lv: 4,  map: "黑珍珠区" },
+  { lv: 5,  map: "莱辛港" },
+  { lv: 6,  map: "沼泽边境" },
+  { lv: 7,  map: "鬼影山" },
+  { lv: 8,  map: "圣罗纳市" },
+  { lv: 9,  map: "加泰林地" },
+  { lv: 10, map: "莱文市郊" },
+  { lv: 11, map: "莱文市" },
+  { lv: 12, map: "宝石山湾" },
+  { lv: 13, map: "鸣欧港" },
+  { lv: 14, map: "圣诞村" }
+];
+const LV_MAP = {};
+LV_LIST.forEach(x => { LV_MAP[x.lv] = x.map; });
+
+function renderLevel(){
+  elCount.textContent = `${LV_LIST.length} 个等级`;
+  $("#levelBand").innerHTML = `
+    <div class="lv-card">
+      <div class="lv-head"><b>各等级 · 离采集队最近的地图</b><span>采集队兑换材料时按等级找图</span></div>
+      <div class="lv-grid">
+        ${LV_LIST.map(x=>`
+          <div class="lv-item">
+            <span class="lv-badge">${x.lv} 级</span>
+            <span class="lv-map">${x.map}</span>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
 const NANO3 = {
   name: "珊瑚绒",
   mats: [
@@ -985,7 +1037,7 @@ function renderFoodView(){
 
 function render(){
   const v = state.view;
-  const isDungeon = v === "dungeon", isNano = v === "nano", isFarm = v === "farm", isFood = v === "food";
+  const isDungeon = v === "dungeon", isNano = v === "nano", isLevel = v === "level", isFarm = v === "farm", isFood = v === "food";
 
   $$("#tabs button").forEach(b=> b.classList.toggle("on", b.dataset.view === v));
 
@@ -993,9 +1045,10 @@ function render(){
   document.querySelector(".daily").style.display = isDungeon ? "grid" : "none";
   document.querySelector(".alliance").style.display = isDungeon ? "block" : "none";
   document.querySelector(".nano").style.display = isNano ? "block" : "none";
+  $("#levelBand").style.display = isLevel ? "block" : "none";
   $("#farmTabs").style.display = isFarm ? "inline-flex" : "none";
   // 副本 / 纳米页没有可搜内容，隐藏搜索框
-  $("#q").closest(".search").style.display = (isDungeon || isNano) ? "none" : "block";
+  $("#q").closest(".search").style.display = (isDungeon || isNano || isLevel) ? "none" : "block";
 
   elAnimal.style.display = (isFarm && state.farmView === "animal") ? "grid" : "none";
   elMap.style.display    = (isFarm && state.farmView === "map") ? "grid" : "none";
@@ -1021,6 +1074,11 @@ function render(){
     elFB.classList.remove("show");
     return;
   }
+  if (isLevel){
+    renderLevel();
+    elFB.classList.remove("show");
+    return;
+  }
   if (isFood){
     elFB.classList.remove("show");
     renderFoodChips();
@@ -1043,7 +1101,7 @@ function fromHash(){
   if (!h) return;
   if (h === "map"){ state.view = "farm"; state.farmView = "map"; }
   else if (h === "food") state.view = "food";
-  else if (h === "dungeon" || h === "nano" || h === "farm") state.view = h;
+  else if (h === "dungeon" || h === "nano" || h === "level" || h === "farm") state.view = h;
   else if (TYPES.some(x => x.t === h)) state.type = h;
 }
 $("#q").addEventListener("input", e=>{ state.q = e.target.value; render(); });
