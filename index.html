@@ -87,7 +87,7 @@
   .chip.on i{background:#0f1115}
 
   /* ---------- 每日副本 ---------- */
-  .daily{display:grid;grid-template-columns:minmax(320px,1.15fr) 1fr;gap:12px;margin-bottom:14px}
+  .daily{margin-bottom:14px}
   .today{
     position:relative;border-radius:18px;padding:20px 22px;overflow:hidden;min-height:158px;
     background:linear-gradient(135deg, rgba(232,131,58,.18), rgba(200,107,184,.10) 58%, rgba(24,28,34,.92));
@@ -387,15 +387,11 @@
 </header>
 
 <main class="wrap">
+  <section class="quiz" id="quizBand" style="display:none"></section>
   <section class="daily">
     <div class="today" id="dailyToday"></div>
-    <div class="upc-wrap">
-      <div class="upc-title"><span>接下来 7 天</span><span>点一下看日期</span></div>
-      <div class="upc" id="dailyUpc"></div>
-    </div>
   </section>
   <section class="alliance" id="allianceBand"></section>
-  <section class="quiz" id="quizBand" style="display:none"></section>
   <section class="nano" id="nanoBand"></section>
   <section class="levelpage" id="levelBand" style="display:none"></section>
   <div class="subtabs" id="farmTabs" style="display:none">
@@ -779,7 +775,7 @@ const DUNGEONS = ["黑珍珠城堡","海岛暗礁","山脚据点","秋日秘径"
 const DUNGEON_ANCHOR = new Date(2026, 10, 25); // 本地时间 2026-11-25 00:00
 const WD = ["周日","周一","周二","周三","周四","周五","周六"];
 
-const elDailyToday = $("#dailyToday"), elDailyUpc = $("#dailyUpc");
+const elDailyToday = $("#dailyToday");
 const ymd = d => `${d.getMonth()+1}月${d.getDate()}日`;
 const md  = d => `${d.getMonth()+1}/${d.getDate()}`;
 
@@ -793,20 +789,6 @@ function renderDaily(){
     <div class="tlabel"><i></i>今日副本 · ${ymd(d0)} ${WD[d0.getDay()]}</div>
     <div class="tname">${DUNGEONS[idx]}</div>
     <div class="tsub">8 个副本每天固定轮换 · 今天是循环第 ${idx+1} 个</div>`;
-
-  let html = "";
-  for (let k = 1; k <= 7; k++){
-    const dd = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + k);
-    const name = DUNGEONS[(idx + k) % 8];
-    html += `<div class="upc-item ${k === 1 ? "next" : ""}" data-d="${ymd(dd)} ${WD[dd.getDay()]}" data-n="${name}">
-      <span class="d">${k === 1 ? "明天 " : ""}${md(dd)} ${WD[dd.getDay()]}</span>
-      <span class="n">${name}</span>
-    </div>`;
-  }
-  elDailyUpc.innerHTML = html;
-  elDailyUpc.querySelectorAll(".upc-item").forEach(x=>{
-    x.onclick = ()=> toast(`${x.dataset.n} · ${x.dataset.d}`);
-  });
 }
 
 /* ================= 取数 ================= */
@@ -1099,7 +1081,7 @@ function render(){
   $$("#tabs button").forEach(b=> b.classList.toggle("on", b.dataset.view === v));
 
   // 区块显隐
-  document.querySelector(".daily").style.display = isDungeon ? "grid" : "none";
+  document.querySelector(".daily").style.display = isDungeon ? "block" : "none";
   document.querySelector(".alliance").style.display = isDungeon ? "block" : "none";
   document.querySelector(".nano").style.display = isNano ? "block" : "none";
   $("#levelBand").style.display = isLevel ? "block" : "none";
