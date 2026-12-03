@@ -223,6 +223,23 @@
   .lv-map{font-size:14px;font-weight:700}
   @media (max-width:800px){ .lv-card{padding:13px 14px} }
 
+  /* ---------- 每日一题 ---------- */
+  .quiz{margin-bottom:18px}
+  .quiz-card{
+    background:linear-gradient(120deg, rgba(200,107,184,.13), rgba(232,131,58,.08) 60%, rgba(24,28,34,.95));
+    border:1px solid rgba(200,107,184,.32);border-radius:18px;padding:16px 20px;
+  }
+  .quiz-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .quiz-head b{font-size:14px;letter-spacing:.8px;color:#e6a3d8}
+  .quiz-head span{font-size:11.5px;color:var(--dim2)}
+  .quiz-q{font-size:15.5px;line-height:1.6;font-weight:600;margin-bottom:10px}
+  .quiz-a{
+    display:inline-flex;align-items:baseline;gap:10px;font-size:15px;font-weight:700;
+    background:rgba(143,224,180,.1);border:1px solid rgba(143,224,180,.3);
+    border-radius:11px;padding:8px 14px;
+  }
+  .quiz-a span{font-size:11.5px;color:#8fe0b4;font-weight:600;letter-spacing:.5px}
+
   /* ---------- 二级切换 ---------- */
   .subtabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
   .subtabs button{border:0;background:transparent;color:var(--dim);font-family:inherit;font-size:13.5px;padding:6px 14px;border-radius:9px;cursor:pointer;transition:.15s}
@@ -378,6 +395,7 @@
     </div>
   </section>
   <section class="alliance" id="allianceBand"></section>
+  <section class="quiz" id="quizBand" style="display:none"></section>
   <section class="nano" id="nanoBand"></section>
   <section class="levelpage" id="levelBand" style="display:none"></section>
   <div class="subtabs" id="farmTabs" style="display:none">
@@ -507,6 +525,45 @@ function renderAlliance(){
     </div>`;
 }
 
+
+
+/* ================= 每日一题（7 天，出完自动消失） ================= */
+const QUIZ = [
+  { q: "下列哪种不是夏尔巅峰赛中获取信标的方式？", a: "D、破坏建筑地形" },
+  { q: "2026年特战巅峰赛中，需近两赛季特训段位达到一次特战王牌多少分才能参加报名？", a: "D、1000分" },
+  { q: "夏尔巅峰赛获胜的正确条件是？", a: "B、获取 10000 点战场积分" },
+  { q: "2026年夏尔巅峰赛中，每周比赛营地出战选手少于多少人算弃赛？", a: "C、17" },
+  { q: "基地车间的作用是什么？", a: "A、制作临时指挥台" },
+  { q: "2026全国巅峰赛年度总决赛线下决赛的举办地在？", a: "B、上海" },
+  { q: "基地攻防阶段，击毁对方基地指挥台的作用是？", a: "A、掠夺对方积分" }
+];
+// 2026-12-03 定为第 1 天，往后每天一题，第 7 天（12-09）出完即隐藏
+const QUIZ_START = new Date(2026, 11, 3);
+const QUIZ_DAYS = QUIZ.length;
+
+function quizToday(){
+  const now = new Date();
+  const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((d0 - QUIZ_START) / 86400000);
+  if (diff < 0 || diff >= QUIZ_DAYS) return null;
+  return { idx: diff, item: QUIZ[diff] };
+}
+function renderQuiz(){
+  const box = $("#quizBand");
+  const t = quizToday();
+  if (!t){
+    box.innerHTML = "";
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  box.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-head"><b>每日一题 · 巅峰赛</b><span>第 ${t.idx + 1} / ${QUIZ_DAYS} 天</span></div>
+      <div class="quiz-q">${t.item.q}</div>
+      <div class="quiz-a"><span>答案</span>${t.item.a}</div>
+    </div>`;
+}
 
 /* ================= 烧纳米 性价比 ================= */
 // 排名 / 名称 / 地图等级（排名越靠前越划算）
@@ -1065,7 +1122,7 @@ function render(){
 
   if (isDungeon){
     renderCountText("今日");
-    renderDaily(); renderAlliance();
+    renderDaily(); renderAlliance(); renderQuiz();
     elFB.classList.remove("show");
     return;
   }
@@ -1143,6 +1200,7 @@ setInterval(()=>{
     _dayKey = k;
     renderDaily();
     renderAlliance();
+    renderQuiz();
   } else if (state.view === "dungeon"){
     renderAlliance();
   }
